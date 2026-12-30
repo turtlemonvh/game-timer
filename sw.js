@@ -1,6 +1,9 @@
 // Bump this on every deploy that changes any cached file — the version
 // string is the only thing that makes an update actually replace the cache.
 const CACHE_NAME = 'game-timer-v4';
+// Other games share this site's address, and so its caches: only ever delete
+// our own. The app was called Table Timer before v3.
+const OUR_CACHES = /^(game|table)-timer-/;
 const CACHE_FILES = [
   './',
   './index.html',
@@ -22,7 +25,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((names) =>
-      Promise.all(names.filter((n) => n !== CACHE_NAME).map((n) => caches.delete(n)))
+      Promise.all(names.filter((n) => OUR_CACHES.test(n) && n !== CACHE_NAME).map((n) => caches.delete(n)))
     ).then(() => self.clients.claim())
   );
 });
